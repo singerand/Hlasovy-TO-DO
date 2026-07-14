@@ -1,0 +1,2252 @@
+
+
+<!DOCTYPE html>
+
+<html lang="cs">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f4e79">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hlasový ToDo">
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<title>Hlasový To-Do List</title>
+
+
+
+<style>
+
+    body {
+
+        font-family: Arial, sans-serif;
+
+        max-width: 1000px;
+
+        margin: 20px auto;
+
+        padding: 20px;
+
+        background: #f5f7fb;
+
+        color: #222;
+
+    }
+
+
+
+    h1 {
+
+        color: #1f4e79;
+
+    }
+
+
+
+    .panel {
+
+        background: white;
+
+        padding: 16px;
+
+        margin-bottom: 16px;
+
+        border-radius: 10px;
+
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+
+    }
+
+
+
+    button {
+
+        padding: 9px 14px;
+
+        margin: 4px;
+
+        border: none;
+
+        border-radius: 6px;
+
+        cursor: pointer;
+
+        background: #1f77d0;
+
+        color: white;
+
+        font-weight: bold;
+
+    }
+
+
+
+    button:hover {
+
+        background: #155a9c;
+
+    }
+
+
+
+    button.secondary {
+
+        background: #6c757d;
+
+    }
+
+
+
+    button.danger {
+
+        background: #dc3545;
+
+    }
+
+
+
+    button.success {
+
+        background: #28a745;
+
+    }
+
+
+
+    input, select {
+
+        padding: 8px;
+
+        margin: 4px 0;
+
+        border: 1px solid #ccc;
+
+        border-radius: 6px;
+
+        font-size: 14px;
+
+    }
+
+
+
+    input[type="text"] {
+
+        width: 100%;
+
+        box-sizing: border-box;
+
+    }
+
+
+
+    .controls-grid {
+
+        display: grid;
+
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+
+        gap: 12px;
+
+    }
+
+
+
+    ul {
+
+        padding: 0;
+
+    }
+
+
+
+    li {
+
+        list-style: none;
+
+        padding: 14px;
+
+        margin: 10px 0;
+
+        background: white;
+
+        border-radius: 10px;
+
+        box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+
+        border-left: 6px solid #cfd8dc;
+
+        border-right: 8px solid transparent;
+
+    }
+
+
+
+    .task-title {
+
+        font-size: 17px;
+
+        font-weight: bold;
+
+    }
+
+
+
+    .task-meta {
+
+        margin-top: 6px;
+
+        color: #555;
+
+        font-size: 14px;
+
+    }
+
+
+
+    .task-actions {
+
+        margin-top: 10px;
+
+    }
+
+
+
+    .done {
+
+        background-color: #d4edda;
+
+        border-left-color: #28a745;
+
+        color: #666;
+
+    }
+
+
+
+    .done .task-title {
+
+        text-decoration: line-through;
+
+    }
+
+
+
+    .overdue {
+
+        background-color: #ffcccc;
+
+        border-left-color: #d32f2f;
+
+    }
+
+
+
+    .today {
+
+        background-color: #ffe0b2;
+
+        border-left-color: #f57c00;
+
+    }
+
+
+
+    .soon {
+
+        background-color: #fff3cd;
+
+        border-left-color: #ffc107;
+
+    }
+
+
+
+    .priority-high {
+
+        border-right-color: #dc3545;
+
+    }
+
+
+
+    .priority-medium {
+
+        border-right-color: #ffc107;
+
+    }
+
+
+
+    .priority-low {
+
+        border-right-color: #28a745;
+
+    }
+
+
+
+    .badge {
+
+        display: inline-block;
+
+        padding: 3px 8px;
+
+        border-radius: 12px;
+
+        font-size: 12px;
+
+        margin-left: 4px;
+
+        background: #e9ecef;
+
+    }
+
+
+
+    .badge-high {
+
+        background: #f8d7da;
+
+        color: #842029;
+
+    }
+
+
+
+    .badge-medium {
+
+        background: #fff3cd;
+
+        color: #664d03;
+
+    }
+
+
+
+    .badge-low {
+
+        background: #d1e7dd;
+
+        color: #0f5132;
+
+    }
+
+
+
+    #status {
+
+        color: #1f4e79;
+
+        font-weight: bold;
+
+    }
+
+
+
+    .hint {
+
+        color: #666;
+
+        font-size: 14px;
+
+    }
+
+
+
+    .empty {
+
+        padding: 16px;
+
+        color: #666;
+
+        text-align: center;
+
+    }
+
+</style>
+
+</head>
+
+
+
+<body>
+
+
+
+<h1>🎤 Hlasový To-Do List</h1>
+
+
+
+<div class="panel">
+
+    <button id="startBtn">🎤 Začít diktovat</button>
+
+    <button id="notifyBtn" class="secondary">🔔 Povolit upozornění</button>
+
+    <button id="exportBtn" class="success">📊 Exportovat do Excelu</button>
+
+    <button id="importBtn" class="secondary">📥 Importovat z Excelu</button>
+
+
+
+    <input
+
+        type="file"
+
+        id="importFile"
+
+        accept=".csv"
+
+        style="display:none;">
+
+
+
+    <p id="status">Připraveno.</p>
+
+
+
+    <p class="hint">
+
+        Příklad diktování:
+
+        „Poslat podklady do 15. 7. 2026 vysoká priorita“
+
+        nebo
+
+        „Dokončit kontrolu žádostí zítra střední priorita“.
+
+    </p>
+
+</div>
+
+
+
+<div class="panel">
+
+    <h3>➕ Ruční přidání úkolu</h3>
+
+
+
+    <div class="controls-grid">
+
+        <div>
+
+            <label>Text úkolu:</label>
+
+            <input
+
+                type="text"
+
+                id="manualTask"
+
+                placeholder="Například: Připravit podklady">
+
+        </div>
+
+
+
+        <div>
+
+            <label>Termín:</label>
+
+            <input
+
+                type="text"
+
+                id="manualDeadline"
+
+                placeholder="Například: 15.7.2026, dnes, zítra">
+
+        </div>
+
+
+
+        <div>
+
+            <label>Priorita:</label>
+
+            <select id="priority">
+
+                <option value="high">🔴 Vysoká</option>
+
+                <option value="medium" selected>🟡 Střední</option>
+
+                <option value="low">🟢 Nízká</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+
+
+    <button id="addManualBtn">Přidat úkol</button>
+
+</div>
+
+
+
+<div class="panel">
+
+    <h3>🔎 Vyhledávání a filtr</h3>
+
+
+
+    <div class="controls-grid">
+
+        <div>
+
+            <label>Hledat:</label>
+
+            <input
+
+                type="text"
+
+                id="searchBox"
+
+                placeholder="Napište část názvu, termínu nebo priority...">
+
+        </div>
+
+
+
+        <div>
+
+            <label>Filtr:</label>
+
+            <select id="filter">
+
+                <option value="all">Všechny úkoly</option>
+
+                <option value="active">Aktivní</option>
+
+                <option value="done">Splněné</option>
+
+                <option value="high">Vysoká priorita</option>
+
+                <option value="medium">Střední priorita</option>
+
+                <option value="low">Nízká priorita</option>
+
+                <option value="today">Termín dnes</option>
+
+                <option value="soon">Blíží se termín</option>
+
+                <option value="overdue">Po termínu</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<div class="panel">
+
+    <h3>📋 Seznam úkolů</h3>
+
+    <ul id="tasks"></ul>
+
+    <div id="emptyMessage" class="empty" style="display:none;">
+
+        Zatím zde nejsou žádné úkoly.
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+let tasks = [];
+
+
+
+const STORAGE_KEY = "voiceTodoTasksFull";
+
+
+
+const SpeechRecognition =
+
+    window.SpeechRecognition ||
+
+    window.webkitSpeechRecognition;
+
+
+
+let recognition = null;
+
+
+
+if (SpeechRecognition) {
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "cs-CZ";
+
+    recognition.interimResults = false;
+
+} else {
+
+    document.getElementById("status").innerText =
+
+        "Tento prohlížeč nepodporuje rozpoznávání řeči. Použijte Edge nebo Chrome.";
+
+}
+
+
+
+function generateId() {
+
+    return Date.now().toString() + "_" + Math.random().toString(36).substring(2, 9);
+
+}
+
+
+
+function saveTasks() {
+
+    try {
+
+        localStorage.setItem(
+
+            STORAGE_KEY,
+
+            JSON.stringify(tasks)
+
+        );
+
+    } catch (e) {
+
+        // localStorage není dostupné (např. sandbox), ignorujte nebo zobrazte upozornění
+
+        // Volitelně: console.warn("localStorage není dostupné:", e);
+
+    }
+
+}
+
+
+
+function loadTasks() {
+
+    try {
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) {
+
+            tasks = [];
+
+            return;
+
+        }
+
+        tasks = JSON.parse(saved);
+
+    } catch (e) {
+
+        // localStorage není dostupné, použijte prázdný seznam
+
+        tasks = [];
+
+        // Volitelně: Upozorněte uživatele:
+
+        document.getElementById("status").innerText = "Upozornění: Úkoly se v tomto režimu neuloží mezi relacemi.";
+
+    }
+
+}
+
+function normalizePriorityText(priority) {
+
+    if (priority === "high") return "Vysoká";
+
+    if (priority === "low") return "Nízká";
+
+    return "Střední";
+
+}
+
+
+
+function normalizePriorityValue(text) {
+
+    const value = String(text || "").toLowerCase();
+
+
+
+    if (value.includes("vysok") || value.includes("high")) {
+
+        return "high";
+
+    }
+
+
+
+    if (value.includes("nízk") || value.includes("nizk") || value.includes("low")) {
+
+        return "low";
+
+    }
+
+
+
+    return "medium";
+
+}
+
+
+
+function extractPriority(text) {
+
+    let priority = "medium";
+
+    let cleanedText = text;
+
+
+
+    const lowered = text.toLowerCase();
+
+
+
+    if (
+
+        lowered.includes("vysoká priorita") ||
+
+        lowered.includes("vysokou prioritu") ||
+
+        lowered.includes("vysoka priorita")
+
+    ) {
+
+        priority = "high";
+
+        cleanedText = cleanedText
+
+            .replace(/vysoká priorita/ig, "")
+
+            .replace(/vysokou prioritu/ig, "")
+
+            .replace(/vysoka priorita/ig, "");
+
+    }
+
+
+
+    if (
+
+        lowered.includes("nízká priorita") ||
+
+        lowered.includes("nízkou prioritu") ||
+
+        lowered.includes("nizka priorita")
+
+    ) {
+
+        priority = "low";
+
+        cleanedText = cleanedText
+
+            .replace(/nízká priorita/ig, "")
+
+            .replace(/nízkou prioritu/ig, "")
+
+            .replace(/nizka priorita/ig, "");
+
+    }
+
+
+
+    if (
+
+        lowered.includes("střední priorita") ||
+
+        lowered.includes("střední prioritu") ||
+
+        lowered.includes("stredni priorita")
+
+    ) {
+
+        priority = "medium";
+
+        cleanedText = cleanedText
+
+            .replace(/střední priorita/ig, "")
+
+            .replace(/střední prioritu/ig, "")
+
+            .replace(/stredni priorita/ig, "");
+
+    }
+
+
+
+    return {
+
+        text: cleanedText.trim(),
+
+        priority: priority
+
+    };
+
+}
+
+
+
+function parseDeadlineFromText(text) {
+
+    let deadline = "";
+
+    let cleanedText = text;
+
+
+
+    const patterns = [
+
+        /do\s+(\d{1,2}\.\s*\d{1,2}\.\s*\d{4})/i,
+
+        /do\s+(\d{1,2}\.\s*\d{1,2}\.)/i,
+
+        /(dnes)/i,
+
+        /(zítra)/i,
+
+        /(zitra)/i,
+
+        /(pozítří)/i,
+
+        /(pozitri)/i
+
+    ];
+
+
+
+    for (let pattern of patterns) {
+
+        const match = cleanedText.match(pattern);
+
+
+
+        if (match) {
+
+            deadline = match[1];
+
+            cleanedText = cleanedText.replace(match[0], "").trim();
+
+            break;
+
+        }
+
+    }
+
+
+
+    return {
+
+        text: cleanedText,
+
+        deadline: deadline
+
+    };
+
+}
+
+
+
+function parseDeadlineToDate(deadline) {
+
+    if (!deadline) {
+
+        return null;
+
+    }
+
+
+
+    let text = String(deadline)
+
+        .trim()
+
+        .toLowerCase();
+
+
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+
+
+    if (text === "dnes") {
+
+        return today;
+
+    }
+
+
+
+    if (text === "zítra" || text === "zitra") {
+
+        const d = new Date(today);
+
+        d.setDate(d.getDate() + 1);
+
+        return d;
+
+    }
+
+
+
+    if (text === "pozítří" || text === "pozitri") {
+
+        const d = new Date(today);
+
+        d.setDate(d.getDate() + 2);
+
+        return d;
+
+    }
+
+
+
+    const match = text.match(/(\d{1,2})\.\s*(\d{1,2})\.?\s*(\d{4})?/);
+
+
+
+    if (match) {
+
+        const day = parseInt(match[1], 10);
+
+        const month = parseInt(match[2], 10) - 1;
+
+        const year = match[3]
+
+            ? parseInt(match[3], 10)
+
+            : today.getFullYear();
+
+
+
+        const date = new Date(year, month, day);
+
+        date.setHours(0, 0, 0, 0);
+
+        return date;
+
+    }
+
+
+
+    return null;
+
+}
+
+
+
+function getDeadlineStatus(task) {
+
+    if (task.done) {
+
+        return "done";
+
+    }
+
+
+
+    const date = parseDeadlineToDate(task.deadline);
+
+
+
+    if (!date) {
+
+        return "none";
+
+    }
+
+
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+
+
+    const diffDays = Math.floor(
+
+        (date - today) / (1000 * 60 * 60 * 24)
+
+    );
+
+
+
+    if (diffDays < 0) {
+
+        return "overdue";
+
+    }
+
+
+
+    if (diffDays === 0) {
+
+        return "today";
+
+    }
+
+
+
+    if (diffDays <= 2) {
+
+        return "soon";
+
+    }
+
+
+
+    return "future";
+
+}
+
+
+
+function addTask(text, deadline, priority) {
+
+    const trimmed = String(text || "").trim();
+
+
+
+    if (!trimmed) {
+
+        alert("Zadejte text úkolu.");
+
+        return;
+
+    }
+
+
+
+    tasks.push({
+
+        id: generateId(),
+
+        text: trimmed,
+
+        deadline: deadline || "",
+
+        done: false,
+
+        priority: priority || "medium",
+
+        notifiedToday: false,
+
+        notifiedTomorrow: false,
+
+        notifiedOverdue: false
+
+    });
+
+
+
+    saveTasks();
+
+    renderTasks();
+
+    checkDeadlines();
+
+}
+
+
+
+function addTaskFromVoice(text) {
+
+    let resultPriority = extractPriority(text);
+
+    let resultDeadline = parseDeadlineFromText(resultPriority.text);
+
+
+
+    addTask(
+
+        resultDeadline.text,
+
+        resultDeadline.deadline,
+
+        resultPriority.priority
+
+    );
+
+}
+
+
+
+function sortTaskList(list) {
+
+    return list.sort((a, b) => {
+
+        const dateA = parseDeadlineToDate(a.deadline);
+
+        const dateB = parseDeadlineToDate(b.deadline);
+
+
+
+        if (!dateA && !dateB) return 0;
+
+        if (!dateA) return 1;
+
+        if (!dateB) return -1;
+
+
+
+        return dateA - dateB;
+
+    });
+
+}
+
+
+
+function renderTasks() {
+
+    const taskList = document.getElementById("tasks");
+
+    const emptyMessage = document.getElementById("emptyMessage");
+
+
+
+    taskList.innerHTML = "";
+
+
+
+    const searchText =
+
+        document.getElementById("searchBox").value.toLowerCase();
+
+
+
+    const filter =
+
+        document.getElementById("filter").value;
+
+
+
+    let visibleTasks = [...tasks];
+
+
+
+    visibleTasks = sortTaskList(visibleTasks);
+
+
+
+    visibleTasks.forEach(task => {
+
+        const status = getDeadlineStatus(task);
+
+
+
+        let visible = true;
+
+
+
+        const combinedText = [
+
+            task.text,
+
+            task.deadline,
+
+            normalizePriorityText(task.priority),
+
+            task.done ? "splněno" : "nesplněno"
+
+        ].join(" ").toLowerCase();
+
+
+
+        if (searchText && !combinedText.includes(searchText)) {
+
+            visible = false;
+
+        }
+
+
+
+        if (filter === "active" && task.done) {
+
+            visible = false;
+
+        }
+
+
+
+        if (filter === "done" && !task.done) {
+
+            visible = false;
+
+        }
+
+
+
+        if (filter === "high" && task.priority !== "high") {
+
+            visible = false;
+
+        }
+
+
+
+        if (filter === "medium" && task.priority !== "medium") {
+
+            visible = false;
+
+        }
+
+
+
+        if (filter === "low" && task.priority !== "low") {
+
+            visible = false;
+
+        }
+
+
+
+        if (filter === "today" && status !== "today") {
+
+            visible = false;
+
+        }
+
+
+
+        if (filter === "soon" && status !== "soon") {
+
+            visible = false;
+
+        }
+
+
+
+        if (filter === "overdue" && status !== "overdue") {
+
+            visible = false;
+
+        }
+
+
+
+        if (!visible) {
+
+            return;
+
+        }
+
+
+
+        const li = document.createElement("li");
+
+
+
+        li.classList.add("priority-" + task.priority);
+
+
+
+        if (task.done) {
+
+            li.classList.add("done");
+
+        } else if (status === "overdue") {
+
+            li.classList.add("overdue");
+
+        } else if (status === "today") {
+
+            li.classList.add("today");
+
+        } else if (status === "soon") {
+
+            li.classList.add("soon");
+
+        }
+
+
+
+        const priorityClass =
+
+            task.priority === "high"
+
+                ? "badge-high"
+
+                : task.priority === "low"
+
+                    ? "badge-low"
+
+                    : "badge-medium";
+
+
+
+        li.innerHTML = `
+
+            <div class="task-title">${escapeHtml(task.text)}</div>
+
+
+
+            <div class="task-meta">
+
+                📅 Termín:
+
+                <strong>${task.deadline ? escapeHtml(task.deadline) : "bez termínu"}</strong>
+
+
+
+                <span class="badge ${priorityClass}">
+
+                    ${normalizePriorityText(task.priority)}
+
+                </span>
+
+
+
+                <span class="badge">
+
+                    ${task.done ? "Splněno" : "Nesplněno"}
+
+                </span>
+
+            </div>
+
+
+
+            <div class="task-actions">
+
+                <button class="success" onclick="toggleDone('${task.id}')">
+
+                    ${task.done ? "Vrátit jako aktivní" : "✅ Splněno"}
+
+                </button>
+
+
+
+                <button class="secondary" onclick="editTask('${task.id}')">
+
+                    ✏️ Upravit
+
+                </button>
+
+
+
+                <button class="danger" onclick="deleteTask('${task.id}')">
+
+                    🗑️ Smazat
+
+                </button>
+
+            </div>
+
+        `;
+
+
+
+        taskList.appendChild(li);
+
+    });
+
+
+
+    emptyMessage.style.display =
+
+        taskList.children.length === 0 ? "block" : "none";
+
+}
+
+
+
+function escapeHtml(value) {
+
+    return String(value)
+
+        .replace(/&/g, "&amp;")
+
+        .replace(/</g, "&lt;")
+
+        .replace(/>/g, "&gt;")
+
+        .replace(/"/g, "&quot;");
+
+}
+
+
+
+function toggleDone(id) {
+
+    const task = tasks.find(t => t.id === id);
+
+
+
+    if (!task) return;
+
+
+
+    task.done = !task.done;
+
+    saveTasks();
+
+    renderTasks();
+
+}
+
+
+
+function deleteTask(id) {
+
+    if (!confirm("Opravdu chcete tento úkol smazat?")) {
+
+        return;
+
+    }
+
+
+
+    tasks = tasks.filter(t => t.id !== id);
+
+    saveTasks();
+
+    renderTasks();
+
+}
+
+
+
+function editTask(id) {
+
+    const task = tasks.find(t => t.id === id);
+
+
+
+    if (!task) return;
+
+
+
+    const newText = prompt("Upravte text úkolu:", task.text);
+
+
+
+    if (newText === null) {
+
+        return;
+
+    }
+
+
+
+    if (newText.trim() === "") {
+
+        alert("Text úkolu nesmí být prázdný.");
+
+        return;
+
+    }
+
+
+
+    const newDeadline = prompt("Upravte termín:", task.deadline || "");
+
+
+
+    if (newDeadline === null) {
+
+        return;
+
+    }
+
+
+
+    const newPriority = prompt(
+
+        "Upravte prioritu: vysoká / střední / nízká",
+
+        normalizePriorityText(task.priority)
+
+    );
+
+
+
+    if (newPriority === null) {
+
+        return;
+
+    }
+
+
+
+    task.text = newText.trim();
+
+    task.deadline = newDeadline.trim();
+
+    task.priority = normalizePriorityValue(newPriority);
+
+
+
+    task.notifiedToday = false;
+
+    task.notifiedTomorrow = false;
+
+    task.notifiedOverdue = false;
+
+
+
+    saveTasks();
+
+    renderTasks();
+
+    checkDeadlines();
+
+}
+
+
+
+function requestNotificationPermission() {
+
+    if (!("Notification" in window)) {
+
+        alert("Váš prohlížeč nepodporuje notifikace.");
+
+        return;
+
+    }
+
+
+
+    Notification.requestPermission().then(permission => {
+
+        if (permission === "granted") {
+
+            document.getElementById("status").innerText =
+
+                "Notifikace jsou povolené.";
+
+            playBeep();
+
+        } else {
+
+            document.getElementById("status").innerText =
+
+                "Notifikace nejsou povolené.";
+
+        }
+
+    });
+
+}
+
+
+
+function playBeep() {
+
+    try {
+
+        const AudioContext =
+
+            window.AudioContext ||
+
+            window.webkitAudioContext;
+
+
+
+        const context = new AudioContext();
+
+        const oscillator = context.createOscillator();
+
+        const gain = context.createGain();
+
+
+
+        oscillator.connect(gain);
+
+        gain.connect(context.destination);
+
+
+
+        oscillator.frequency.value = 880;
+
+        oscillator.type = "sine";
+
+
+
+        gain.gain.setValueAtTime(0.4, context.currentTime);
+
+        gain.gain.exponentialRampToValueAtTime(
+
+            0.0001,
+
+            context.currentTime + 0.5
+
+        );
+
+
+
+        oscillator.start();
+
+        oscillator.stop(context.currentTime + 0.5);
+
+    } catch (e) {
+
+        console.log("Zvuk se nepodařilo přehrát:", e);
+
+    }
+
+}
+
+
+
+function showNotification(title, body) {
+
+    if (!("Notification" in window)) {
+
+        return;
+
+    }
+
+
+
+    if (Notification.permission !== "granted") {
+
+        return;
+
+    }
+
+
+
+    new Notification(title, {
+
+        body: body
+
+    });
+
+
+
+    playBeep();
+
+}
+
+
+
+function checkDeadlines() {
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+
+
+    let changed = false;
+
+
+
+    tasks.forEach(task => {
+
+        if (task.done) {
+
+            return;
+
+        }
+
+
+
+        const taskDate = parseDeadlineToDate(task.deadline);
+
+
+
+        if (!taskDate) {
+
+            return;
+
+        }
+
+
+
+        const diffDays = Math.floor(
+
+            (taskDate - today) / (1000 * 60 * 60 * 24)
+
+        );
+
+
+
+        if (diffDays === 1 && !task.notifiedTomorrow) {
+
+            showNotification(
+
+                "Termín zítra",
+
+                task.text + " je třeba splnit zítra."
+
+            );
+
+
+
+            task.notifiedTomorrow = true;
+
+            changed = true;
+
+        }
+
+
+
+        if (diffDays === 0 && !task.notifiedToday) {
+
+            showNotification(
+
+                "Termín dnes",
+
+                task.text + " je třeba splnit dnes."
+
+            );
+
+
+
+            task.notifiedToday = true;
+
+            changed = true;
+
+        }
+
+
+
+        if (diffDays < 0 && !task.notifiedOverdue) {
+
+            showNotification(
+
+                "Úkol po termínu",
+
+                task.text + " je po termínu."
+
+            );
+
+
+
+            task.notifiedOverdue = true;
+
+            changed = true;
+
+        }
+
+    });
+
+
+
+    if (changed) {
+
+        saveTasks();
+
+    }
+
+}
+
+
+
+function exportTasksToExcel() {
+
+    const rows = [];
+
+
+
+    rows.push([
+
+        "Úkol",
+
+        "Termín",
+
+        "Stav",
+
+        "Priorita"
+
+    ]);
+
+
+
+    tasks.forEach(task => {
+
+        rows.push([
+
+            task.text,
+
+            task.deadline || "",
+
+            task.done ? "Splněno" : "Nesplněno",
+
+            normalizePriorityText(task.priority)
+
+        ]);
+
+    });
+
+
+
+    if (rows.length === 1) {
+
+        alert("Nemáte žádné úkoly k exportu.");
+
+        return;
+
+    }
+
+
+
+    let csvContent = "\uFEFF";
+
+
+
+    rows.forEach(row => {
+
+        csvContent += row
+
+            .map(value =>
+
+                '"' + String(value).replace(/"/g, '""') + '"'
+
+            )
+
+            .join(";") + "\n";
+
+    });
+
+
+
+    const blob = new Blob(
+
+        [csvContent],
+
+        {
+
+            type: "text/csv;charset=utf-8;"
+
+        }
+
+    );
+
+
+
+    const link = document.createElement("a");
+
+
+
+    const today = new Date()
+
+        .toISOString()
+
+        .slice(0, 10);
+
+
+
+    link.href = URL.createObjectURL(blob);
+
+    link.download = "ukoly_" + today + ".csv";
+
+
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    document.body.removeChild(link);
+
+}
+
+
+
+function parseCsvLine(line) {
+
+    const result = [];
+
+    let current = "";
+
+    let insideQuotes = false;
+
+
+
+    for (let i = 0; i < line.length; i++) {
+
+        const char = line[i];
+
+        const nextChar = line[i + 1];
+
+
+
+        if (char === '"' && insideQuotes && nextChar === '"') {
+
+            current += '"';
+
+            i++;
+
+        } else if (char === '"') {
+
+            insideQuotes = !insideQuotes;
+
+        } else if (char === ";" && !insideQuotes) {
+
+            result.push(current);
+
+            current = "";
+
+        } else {
+
+            current += char;
+
+        }
+
+    }
+
+
+
+    result.push(current);
+
+
+
+    return result;
+
+}
+
+
+
+function importTasksFromExcel(event) {
+
+    const file = event.target.files[0];
+
+
+
+    if (!file) {
+
+        return;
+
+    }
+
+
+
+    const reader = new FileReader();
+
+
+
+    reader.onload = function(e) {
+
+        const content = e.target.result;
+
+
+
+        const lines = content
+
+            .replace(/^\uFEFF/, "")
+
+            .split(/\r?\n/)
+
+            .filter(line => line.trim() !== "");
+
+
+
+        if (lines.length <= 1) {
+
+            alert("Soubor neobsahuje žádné úkoly.");
+
+            return;
+
+        }
+
+
+
+        const replaceExisting = confirm(
+
+            "Chcete nahradit stávající úkoly importem?\n\nOK = nahradit\nStorno = přidat ke stávajícím"
+
+        );
+
+
+
+        if (replaceExisting) {
+
+            tasks = [];
+
+        }
+
+
+
+        for (let i = 1; i < lines.length; i++) {
+
+            const columns = parseCsvLine(lines[i]);
+
+
+
+            const text = columns[0] || "";
+
+            const deadline = columns[1] || "";
+
+            const status = columns[2] || "";
+
+            const priorityText = columns[3] || "Střední";
+
+
+
+            if (text.trim() === "") {
+
+                continue;
+
+            }
+
+
+
+            const statusLower = status.toLowerCase();
+
+
+
+            const isDone =
+
+                statusLower.includes("splněno") &&
+
+                !statusLower.includes("nesplněno");
+
+
+
+            tasks.push({
+
+                id: generateId(),
+
+                text: text.trim(),
+
+                deadline: deadline.trim(),
+
+                done: isDone,
+
+                priority: normalizePriorityValue(priorityText),
+
+                notifiedToday: false,
+
+                notifiedTomorrow: false,
+
+                notifiedOverdue: false
+
+            });
+
+        }
+
+
+
+        saveTasks();
+
+        renderTasks();
+
+        checkDeadlines();
+
+
+
+        alert("Import úkolů byl dokončen.");
+
+    };
+
+
+
+    reader.readAsText(file, "UTF-8");
+
+
+
+    event.target.value = "";
+
+}
+
+
+
+document.getElementById("startBtn").onclick = function() {
+
+    if (!recognition) {
+
+        alert("Rozpoznávání řeči není v tomto prohlížeči dostupné.");
+
+        return;
+
+    }
+
+
+
+    recognition.start();
+
+
+
+    document.getElementById("status").innerText =
+
+        "Poslouchám...";
+
+};
+
+
+
+if (recognition) {
+
+    recognition.onresult = function(event) {
+
+        const text = event.results[0][0].transcript;
+
+
+
+        document.getElementById("status").innerText =
+
+            "Rozpoznáno: " + text;
+
+
+
+        addTaskFromVoice(text);
+
+    };
+
+
+
+    recognition.onerror = function(event) {
+
+        document.getElementById("status").innerText =
+
+            "Chyba rozpoznávání řeči: " + event.error;
+
+    };
+
+
+
+    recognition.onend = function() {
+
+        if (
+
+            document.getElementById("status").innerText === "Poslouchám..."
+
+        ) {
+
+            document.getElementById("status").innerText =
+
+                "Diktování ukončeno.";
+
+        }
+
+    };
+
+}
+
+
+
+document.getElementById("addManualBtn").onclick = function() {
+
+    const text = document.getElementById("manualTask").value;
+
+    const deadline = document.getElementById("manualDeadline").value;
+
+    const priority = document.getElementById("priority").value;
+
+
+
+    addTask(text, deadline, priority);
+
+
+
+    document.getElementById("manualTask").value = "";
+
+    document.getElementById("manualDeadline").value = "";
+
+    document.getElementById("priority").value = "medium";
+
+};
+
+
+
+document.getElementById("notifyBtn").onclick =
+
+    requestNotificationPermission;
+
+
+
+document.getElementById("exportBtn").onclick =
+
+    exportTasksToExcel;
+
+
+
+document.getElementById("importBtn").onclick = function() {
+
+    document.getElementById("importFile").click();
+
+};
+
+
+
+document.getElementById("importFile").addEventListener(
+
+    "change",
+
+    importTasksFromExcel
+
+);
+
+
+
+document.getElementById("searchBox").addEventListener(
+
+    "input",
+
+    renderTasks
+
+);
+
+
+
+document.getElementById("filter").addEventListener(
+
+    "change",
+
+    renderTasks
+
+);
+
+
+
+loadTasks();
+
+renderTasks();
+
+checkDeadlines();
+
+
+
+setInterval(
+
+    checkDeadlines,
+
+    3600000
+
+);
+
+// Registrace service workeru - umožňuje appce fungovat offline
+// a nabídnout "Přidat na plochu / Instalovat" v prohlížeči.
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker
+            .register("sw.js")
+            .catch(function (err) {
+                console.log("Registrace service workeru selhala:", err);
+            });
+    });
+}
+
+</script>
+
+
+
+</body>
+
+</html>
+
+
+
